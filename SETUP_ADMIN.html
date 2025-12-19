@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Setup Admin - LFC AI Engine</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+    }
+    h1 {
+      color: #1f2937;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    p { color: #6b7280; margin-bottom: 30px; }
+    .info-box {
+      background: #eff6ff;
+      border: 2px solid #3b82f6;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .info-box h2 {
+      color: #1e40af;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .credentials {
+      background: #f3f4f6;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: monospace;
+      margin: 10px 0;
+    }
+    .credentials div {
+      padding: 5px 0;
+    }
+    .credentials strong {
+      color: #1f2937;
+      display: inline-block;
+      width: 100px;
+    }
+    button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 20px;
+      transition: background 0.3s;
+    }
+    button:hover { background: #2563eb; }
+    button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    .success {
+      background: #dcfce7;
+      border: 2px solid #22c55e;
+      color: #15803d;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      display: none;
+    }
+    .error {
+      background: #fee2e2;
+      border: 2px solid #ef4444;
+      color: #991b1b;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      display: none;
+    }
+    .steps {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .steps h3 {
+      color: #92400e;
+      margin-bottom: 10px;
+    }
+    .steps ol {
+      margin-left: 20px;
+      color: #78350f;
+    }
+    .steps li {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 LFC AI Engine - Setup</h1>
+    <p>Create your admin account to get started</p>
+
+    <div class="info-box">
+      <h2>📋 Default Admin Credentials</h2>
+      <p style="margin-bottom: 10px; color: #1e40af;">The system will create an admin user with these credentials:</p>
+      <div class="credentials">
+        <div><strong>Email:</strong> admin@lfc.com</div>
+        <div><strong>Password:</strong> admin123</div>
+        <div><strong>Role:</strong> Administrator</div>
+      </div>
+    </div>
+
+    <button id="setupBtn" onclick="setupAdmin()">Create Admin User</button>
+
+    <div id="successMsg" class="success">
+      <strong>✅ Success!</strong> Admin user has been created. You can now login with the credentials above.
+    </div>
+
+    <div id="errorMsg" class="error">
+      <strong>❌ Error:</strong> <span id="errorText"></span>
+    </div>
+
+    <div class="steps">
+      <h3>📝 Next Steps:</h3>
+      <ol>
+        <li>Click "Create Admin User" button above</li>
+        <li>Go to your application frontend</li>
+        <li>Login with: <code>admin@lfc.com</code> / <code>admin123</code></li>
+        <li>Go to "User Management" to create more users</li>
+        <li>Change your password in Profile Settings</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    async function setupAdmin() {
+      const btn = document.getElementById('setupBtn');
+      const successMsg = document.getElementById('successMsg');
+      const errorMsg = document.getElementById('errorMsg');
+      const errorText = document.getElementById('errorText');
+
+      successMsg.style.display = 'none';
+      errorMsg.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Creating Admin...';
+
+      try {
+        // Try main backend first
+        const response = await fetch('http://localhost:3001/api/auth/setup-admin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: 'admin@lfc.com',
+            password: 'admin123',
+            name: 'Administrator',
+            role: 'admin'
+          })
+        });
+
+        if (response.ok) {
+          successMsg.style.display = 'block';
+          btn.textContent = '✅ Admin Created';
+        } else {
+          throw new Error('Failed to create admin');
+        }
+      } catch (error) {
+        errorText.textContent = error.message || 'Could not connect to backend. Make sure the server is running.';
+        errorMsg.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Try Again';
+      }
+    }
+  </script>
+</body>
+</html>
