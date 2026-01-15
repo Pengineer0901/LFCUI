@@ -201,6 +201,7 @@ function AppContent() {
                 </div>
 
                 <div className="space-y-6">
+                  {/* ORIGINAL Competency Generation Endpoint - NOW WITH SCROLLBAR */}
                   <div className="border border-gray-200 rounded-lg overflow-hidden">
                     <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
                       <h3 className="text-lg font-semibold text-gray-900">
@@ -230,14 +231,15 @@ Content-Type: application/json`}
                         <h4 className="font-semibold text-gray-900 mb-2">Request Body</h4>
                         <pre className="bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-sm">
                           {`{
-  "inputText": "I am a teacher. please give me your advice",
+ "inputText": "I am a teacher. please give me your advice",
 }`}
                         </pre>
                       </div>
 
                       <div>
                         <h4 className="font-semibold text-gray-900 mb-2">Response</h4>
-                        <pre className="bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-sm">
+                        {/* ✅ ADDED SCROLLBAR: max-h-96 overflow-y-auto */}
+                        <pre className="bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-sm max-h-96 overflow-y-auto">
                           {`{
     "success": true,
     "data": {
@@ -323,46 +325,141 @@ Content-Type: application/json`}
                 "Development Actions": "Attend training on educational technology applications."
             }
         ]
-    },
-    "metadata": {
-        "model": "gpt-4.1-mini",
-        "tokens": 1138,
-        "responseTime": 15064,
-        "count": 10
-    }
+    },  
 }`}
                         </pre>
                       </div>
                     </div>
                   </div>
 
-                  <div className="border border-green-200 bg-green-50 rounded-lg p-6">
-                    <h3 className="text-lg font-semibold text-green-900 mb-2">
-                      Benefits of AI Integration
-                    </h3>
-                    <ul className="space-y-2 text-sm text-green-800">
-                      <li className="flex items-start gap-2">
-                        <span className="text-green-600">✓</span>
-                        <span>60-70% reduction in time spent creating competency definitions</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-green-600">✓</span>
-                        <span>Consistent, professional language across all competencies</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-green-600">✓</span>
-                        <span>Context-aware descriptions tailored to industry and role</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-green-600">✓</span>
-                        <span>Comprehensive coverage of effectively used, underused, and overused scenarios</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <span className="text-green-600">✓</span>
-                        <span>Audit trail and usage analytics for compliance and optimization</span>
-                      </li>
-                    </ul>
+                  {/* NEW Competency Detail Endpoint */}
+                  <div className="border border-indigo-200 bg-indigo-50/50 rounded-lg overflow-hidden">
+                    <div className="bg-indigo-100 px-6 py-4 border-b border-indigo-200">
+                      <h3 className="text-lg font-semibold text-indigo-900">
+                        🆕 POST /api/playground/competency/detail
+                      </h3>
+                      <p className="text-sm text-indigo-800 mt-1 font-medium">
+                        Generate comprehensive competency analysis with proficiency levels
+                      </p>
+                    </div>
+                    <div className="p-6 space-y-4">
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-2">Endpoint URL</h4>
+                        <pre className="bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-sm">
+                          {`${import.meta.env.VITE_API_URL || 'http://localhost:3001'}/api/playground/competency/detail`}
+                        </pre>
+                      </div>
+
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-2">Headers (Bearer Token)</h4>
+                        <pre className="bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-sm">
+                          {`Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json`}
+                        </pre>
+                      </div>
+
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-2">Request Body</h4>
+                        <pre className="bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-sm">
+                          {`{
+    "industry": "Software industry",
+    "jobRole": "Full Stack developer",
+    "competencyName": "Frontend development"
+}`}
+                        </pre>
+                      </div>
+
+                      <div>
+                        <h4 className="font-semibold text-gray-900 mb-2">Response</h4>
+                        <pre className="bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-sm max-h-96 overflow-y-auto">
+                          {`{
+    "success": true,
+    "data": {
+        "summary": "Frontend development for a Full Stack developer involves designing and implementing the user interface and user experience of web applications, ensuring responsiveness, accessibility, and seamless interaction.",
+        "behaviorIndicators": [
+            "Writes clean, maintainable, and efficient HTML, CSS, and JavaScript code.",
+            "Implements responsive design to ensure compatibility across devices.",
+            "Collaborates with UX/UI designers to translate designs into functional interfaces.",
+            "Optimizes frontend performance and load times.",
+            "Uses frontend frameworks and libraries effectively (e.g., React, Angular, Vue).",
+            "Ensures cross-browser compatibility and accessibility standards are met.",
+            "Debugs and resolves frontend issues promptly."
+        ],
+        "proficiencyLevels": {
+            "Beginner": "Understands basic HTML, CSS, and JavaScript; can build simple static web pages.",
+            "Intermediate": "Can develop dynamic interfaces using frontend frameworks; understands responsive design and basic optimization.",
+            "Advanced": "Expert in multiple frontend technologies; optimizes performance; ensures accessibility and cross-browser compatibility; mentors others.",
+            "Expert": "Leads frontend architecture decisions; innovates with new technologies; drives best practices and frontend strategy."
+        },
+        "developmentActions": [
+            "Attend workshops and courses on modern frontend frameworks and tools.",
+            "Practice building projects focusing on responsive and accessible design.",
+            "Participate in code reviews to learn and share frontend best practices.",
+            "Stay updated with the latest frontend trends and browser updates.",
+            "Collaborate closely with designers and backend developers to improve integration."
+        ],
+        "risksIfMissing": [
+            "Poor user experience due to unresponsive or inaccessible interfaces.",
+            "Increased bugs and maintenance issues in the frontend code.",
+            "Slower application performance leading to user dissatisfaction.",
+            "Difficulty in integrating frontend with backend services.",
+            "Reduced competitiveness of the software product."
+        ],
+        "risksIfOverused": [
+            "Over-engineering frontend solutions leading to unnecessary complexity.",
+            "Excessive use of heavy libraries causing performance degradation.",
+            "Neglecting backend integration by focusing too much on frontend aesthetics.",
+            "Ignoring user feedback by prioritizing frontend trends over usability.",
+            "Creating inconsistent user interfaces due to frequent changes."
+        ],
+        "measurementMethods": [
+            "Code quality assessments and peer reviews.",
+            "User feedback and usability testing results.",
+            "Performance metrics such as load time and responsiveness.",
+            "Compliance with accessibility standards (e.g., WCAG).",
+            "Successful implementation of design specifications."
+        ],
+        "commonMisconceptions": [
+            "Frontend development is only about making things look good.",
+            "Knowledge of HTML and CSS is sufficient without understanding JavaScript frameworks.",
+            "Performance optimization is solely a backend concern.",
+            "Accessibility is optional and only relevant for a small user base.",
+            "Frontend and backend development are completely separate with no overlap."
+        ]
+    },
+}`}
+                        </pre>
+                      </div>
+                    </div>
                   </div>
+                </div>
+
+                <div className="border border-green-200 bg-green-50 rounded-lg p-6 mt-8">
+                  <h3 className="text-lg font-semibold text-green-900 mb-2">
+                    Benefits of AI Integration
+                  </h3>
+                  <ul className="space-y-2 text-sm text-green-800">
+                    <li className="flex items-start gap-2">
+                      <span className="text-green-600">✓</span>
+                      <span>60-70% reduction in time spent creating competency definitions</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-green-600">✓</span>
+                      <span>Consistent, professional language across all competencies</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-green-600">✓</span>
+                      <span>Context-aware descriptions tailored to industry and role</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-green-600">✓</span>
+                      <span>Comprehensive coverage of effectively used, underused, and overused scenarios</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-green-600">✓</span>
+                      <span>Audit trail and usage analytics for compliance and optimization</span>
+                    </li>
+                  </ul>
                 </div>
               </div>
             ) : (

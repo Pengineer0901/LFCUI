@@ -29,6 +29,29 @@ const fetchWithAuth = async (url: string, options: RequestInit = {}) => {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
+  const response = await fetch(`${API_URL}${url}`, {
+    ...options,
+    headers,
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: 'Request failed' }));
+    throw new Error(error.message || error.error || 'Request failed');
+  }
+
+  return response.json();
+};
+
+// 🔥 NEW: API Key auth helper (for public/3rd party endpoints)
+const fetchWithAPIKey = async (url: string, options: RequestInit = {}, apiKey?: string) => {
+  const headers = new Headers({
+    'Content-Type': 'application/json',
+    ...(options.headers as Record<string, string>),
+  });
+
+  if (apiKey) {
+    headers.set('X-API-Key', apiKey);
+  }
 
   const response = await fetch(`${API_URL}${url}`, {
     ...options,
@@ -50,8 +73,68 @@ export const api = {
   patch: (url: string, data: unknown) =>
     fetchWithAuth(url, { method: 'PATCH', body: JSON.stringify(data) }),
   delete: (url: string) => fetchWithAuth(url, { method: 'DELETE' }),
+  
+  // 🔥 NEW: Playground API endpoints
+  generateCompetencyList: (inputText: string) => 
+    fetchWithAuth('/api/playground/test', { 
+      method: 'POST', 
+      body: JSON.stringify({ inputText }) 
+    }),
+    
+  generateCompetencyDetailJWT: (data: {
+    industry: string;
+    jobRole: string;
+    competencyName: string;
+    organization?: string;
+  }) => 
+    fetchWithAuth('/api/playground/competency/detail/internal', { 
+      method: 'POST', 
+      body: JSON.stringify(data) 
+    }),
+    
+  generateCompetencyDetailAPIKey: (data: {
+    industry: string;
+    jobRole: string;
+    competencyName: string;
+    organization?: string;
+  }, apiKey: string) => 
+    fetchWithAPIKey('/api/playground/competency/detail', { 
+      method: 'POST', 
+      body: JSON.stringify(data) 
+    }, apiKey),
+    
+  generateCompetencyAPIKey: (inputText: string, apiKey: string) => 
+    fetchWithAPIKey('/api/playground/competency', { 
+      method: 'POST', 
+      body: JSON.stringify({ inputText }) 
+    }, apiKey),
+    
+  submitPlaygroundFeedback: (data: {
+    prompt: string;
+    aiResponse: any;
+    userFeedback: string;
+    expectedResponse?: string;
+    comments?: string;
+    industry?: string;
+    organization?: string;
+    jobRole?: string;
+    competencyName?: string;
+    modelUsed?: string;
+  }) => 
+    fetchWithAuth('/api/playground/feedback', { 
+      method: 'POST', 
+      body: JSON.stringify(data) 
+    }),
+    
+  getPlaygroundFeedback: (params: { limit?: number; feedbackType?: string } = {}) => {
+    const query = new URLSearchParams();
+    if (params.limit) query.set('limit', params.limit.toString());
+    if (params.feedbackType) query.set('feedbackType', params.feedbackType);
+    return fetchWithAuth(`/api/playground/feedback?${query.toString()}`, { method: 'GET' });
+  },
 };
 
+// Existing interfaces remain the same...
 export interface Category {
   id: string;
   name: string;
@@ -166,4 +249,59 @@ export interface AuthResponse {
     user: User;
     token: string;
   };
+}
+
+// 🔥 NEW: Playground response interfaces
+export interface PlaygroundCompetency {
+  Name: string;
+  Description: string;
+  'Effectively Used': string;
+  'Under Used': string;
+  'Over Used': string;
+  'Development Actions': string;
+}
+
+export interface PlaygroundResponse {
+  success: boolean;
+  data: {
+    competencies: PlaygroundCompetency[];
+  };
+  metadata?: {
+    model: string;
+    tokens: number;
+    responseTime: number;
+    count: number;
+  };
+}
+
+export interface CompetencyDetail {
+  summary: string;
+  behaviorIndicators: Array<{
+    category: string;
+    behavior: string;
+  }>;
+  proficiencyLevels: Array<{
+    level: string;
+    description: string;
+  }>;
+  developmentActions: Array<{
+    type: 'on-the-job' | 'learning' | 'coaching' | 'reflection';
+    action: string;
+  }>;
+  risksIfMissing: string;
+  risksIfOverused: string;
+  measurementMethods: Array<{
+    method: string;
+    description: string;
+  }>;
+  commonMisconceptions: string[];
+}
+
+// 🔥 NEW: Full API response wrapper
+export interface APIResponse<T> {
+  success: boolean;
+  data: T;
+  metadata?: any;
+  error?: string;
+  message?: string;
 }
